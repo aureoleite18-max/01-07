@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0d0d0d"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Caixa"/>
+<title>🍽️ Caixa Mensal Vitamina Leite</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#0d0d0d;color:#f0ede8;font-family:'Inter',sans-serif;min-height:100vh;padding-bottom:100px}
+  :root{--green:#4ade80;--green-dark:#052e16;--red:#f87171;--red-dark:#2d0a0a;--accent:#f59e0b;--accent-dark:#451a03;--card:#1a1a1a;--card2:#222222;--border:#2a2a2a;--gray:#6b7280}
+
+  .header{background:#111111;border-bottom:1px solid var(--border);padding:18px 20px 14px;position:sticky;top:0;z-index:10}
+  .header-inner{display:flex;justify-content:space-between;align-items:center}
+  .header-logo{display:flex;align-items:center;gap:10px}
+  .logo-icon{width:40px;height:40px;background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .header h1{font-size:18px;font-weight:800;color:#f0ede8;letter-spacing:-0.3px}
+  .header p{font-size:11px;color:var(--gray);margin-top:1px}
+
+  .tabs{display:flex;background:#111111;border-bottom:1px solid var(--border);padding:0 20px}
+  .tab{padding:12px 18px;font-size:13px;font-weight:600;color:var(--gray);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;transition:all .2s}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+  .filtro-periodo{padding:16px 16px 0;display:flex;align-items:center;gap:10px}
+  .filtro-periodo label{font-size:13px;color:var(--gray);font-weight:500;flex-shrink:0}
+  .filtro-periodo .select-wrap{flex:1}
+  .btn-toggle-ano{flex-shrink:0;padding:14px 16px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--gray);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .2s}
+  .btn-toggle-ano.active{border-color:var(--accent);background:var(--accent-dark);color:var(--accent)}
+
+  .filtros-transacoes{padding:16px 16px 0;display:flex;flex-direction:column;gap:10px}
+  .filtro-row{display:flex;align-items:center;gap:10px}
+  .select-wrap{position:relative;flex:1;min-width:0}
+  .select-wrap select,.select-wrap input{width:100%;appearance:none;-webkit-appearance:none;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px 36px 15px 18px;color:#f0ede8;font-size:16px;font-family:inherit;color-scheme:dark}
+  .select-wrap::after{content:'';position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2px solid var(--gray);border-bottom:2px solid var(--gray);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+  .periodo-ate{font-size:14px;color:var(--gray);flex-shrink:0}
+  .btn-limpar-full{width:100%;background:none;border:1px solid var(--border);border-radius:14px;padding:15px;color:var(--gray);font-size:16px;font-weight:500;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn-limpar-full:active{border-color:var(--red);color:var(--red)}
+  .filtro-badge{display:inline-block;font-size:10px;color:var(--accent);background:var(--accent-dark);padding:3px 8px;border-radius:6px;margin-left:6px;font-weight:700;vertical-align:middle}
+
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px 0}
+  .card-saldo{grid-column:1/-1}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .card-saldo{background:linear-gradient(135deg,#1c1200,#2d1d00);border:1px solid #3d2800}
+  .card-saldo .card-label{color:rgba(245,158,11,.6)}
+  .card-saldo .card-value{color:var(--accent)}
+  .card-saldo .card-icon{background:rgba(245,158,11,.12)}
+  .card-label{font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;font-weight:600}
+  .card-value{font-size:20px;font-weight:800;letter-spacing:-0.5px}
+  .card-icon{float:right;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .green{color:var(--green)}.red{color:var(--red)}
+  .bg-green{background:var(--green-dark)}.bg-red{background:var(--red-dark)}
+
+  .chart-box{margin:12px 16px 0;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .chart-title{font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:14px}
+  .chart-container{position:relative;height:160px}
+  .acerto-card{margin-top:14px;text-align:center;background:linear-gradient(135deg,#1c1200,#2d1d00);border:1px solid #3d2800;border-radius:12px;padding:14px}
+  .acerto-card .valor{font-size:19px;font-weight:800;color:var(--accent);letter-spacing:-0.3px}
+  .acerto-card .desc{font-size:11px;color:rgba(245,158,11,.7);margin-top:3px}
+  .acerto-card.ok{background:linear-gradient(135deg,#052e16,#0a3d1f);border-color:#0d4d29}
+  .acerto-card.ok .valor{color:var(--green)}
+  .acerto-card.ok .desc{color:rgba(74,222,128,.7)}
+
+  .lista{margin:12px 16px 0;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .lista-header{padding:14px 16px;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:0.6px}
+  .item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+  .item:last-child{border-bottom:none}
+  .item-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+  .item-desc{font-size:13px;font-weight:600;color:#f0ede8}
+  .item-sub{font-size:11px;color:var(--gray);margin-top:1px}
+  .item-val{font-size:13px;font-weight:700;margin-left:auto;white-space:nowrap}
+  .btn-del{background:none;border:none;color:#333;cursor:pointer;font-size:16px;padding:4px;flex-shrink:0}
+  .btn-del:active{color:var(--red)}
+  .btn-edit{background:none;border:none;color:#444;cursor:pointer;font-size:15px;padding:4px;flex-shrink:0}
+  .btn-edit:active{color:var(--accent)}
+  .empty{padding:36px;text-align:center;color:#333;font-size:13px}
+
+  .fab-group{position:fixed;bottom:60px;right:20px;display:flex;flex-direction:column;gap:12px;z-index:20}
+  .fab{width:54px;height:54px;border:none;border-radius:50%;color:#000;font-size:30px;font-weight:800;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+  .fab:active{transform:scale(.93)}
+  .fab-rec{background:linear-gradient(135deg,#4ade80,#16a34a);box-shadow:0 4px 20px rgba(74,222,128,.35)}
+  .fab-dep{background:linear-gradient(135deg,#f87171,#dc2626);box-shadow:0 4px 20px rgba(248,113,113,.35)}
+
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:30;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+  .overlay.open{opacity:1;pointer-events:all}
+  .modal{background:#161616;border-radius:24px 24px 0 0;border-top:1px solid var(--border);padding:20px 20px 36px;width:100%;max-width:480px;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+  .overlay.open .modal{transform:translateY(0)}
+  .modal-handle{width:36px;height:4px;background:#333;border-radius:2px;margin:0 auto 18px}
+  .modal-title{font-size:17px;font-weight:800;margin-bottom:18px;color:#f0ede8}
+  .tipo-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  .tipo-btn{padding:10px;border-radius:10px;border:2px solid var(--border);background:transparent;color:var(--gray);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+  .tipo-btn.rec.active{border-color:var(--green);background:var(--green-dark);color:var(--green)}
+  .tipo-btn.dep.active{border-color:var(--red);background:var(--red-dark);color:var(--red)}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:11px;color:var(--gray);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
+  .field input,.field select{width:100%;background:#0d0d0d;border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:#f0ede8;font-size:14px;font-family:inherit;outline:none}
+  .field input:focus,.field select:focus{border-color:var(--accent)}
+  .field select{appearance:none}
+  .btn-add{width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:4px}
+  .btn-add:active{opacity:.88}
+  .btn-add:disabled{opacity:.5;cursor:default}
+  .save-status{position:fixed;top:14px;right:16px;font-size:11px;color:var(--gray);background:#161616;border:1px solid var(--border);padding:5px 10px;border-radius:8px;z-index:40;opacity:0;transition:opacity .25s;pointer-events:none}
+  .save-status.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="save-status" id="save-status">Salvando…</div>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <div class="logo-icon">🍽️</div>
+      <div>
+        <h1>Caixa Mensal Vitamina Leite</h1>
+        <p>Controle financeiro do seu negócio</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('dashboard')">Dashboard</button>
+  <button class="tab" onclick="showTab('transacoes')">Transações</button>
+</div>
+
+<div class="filtro-periodo">
+  <label>Período:</label>
+  <div class="select-wrap" id="periodo-mes-wrap"><input type="month" id="filtroMes" onchange="render()"/></div>
+  <div class="select-wrap" id="periodo-ano-wrap" style="display:none"><input type="number" id="filtroAno" min="2000" max="2100" step="1" onchange="render()"/></div>
+  <button class="btn-toggle-ano" id="btn-ano-todo" onclick="toggleAnoTodo()">Ano todo</button>
+</div>
+
+<!-- Dashboard -->
+<div id="tab-dashboard">
+  <div class="cards">
+    <div class="card card-saldo">
+      <div class="card-icon bg-green" id="saldo-icon">💰</div>
+      <div class="card-label">Saldo</div>
+      <div class="card-value" id="card-saldo">R$ 0,00</div>
+    </div>
+    <div class="card">
+      <div class="card-icon bg-green">📈</div>
+      <div class="card-label">Receitas</div>
+      <div class="card-value green" id="card-rec">R$ 0,00</div>
+    </div>
+    <div class="card">
+      <div class="card-icon bg-red">📉</div>
+      <div class="card-label">Despesas</div>
+      <div class="card-value red" id="card-dep">R$ 0,00</div>
+    </div>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-title">Receitas por categoria</div>
+    <div class="chart-container"><canvas id="recChart"></canvas></div>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-title">Despesas por categoria</div>
+    <div class="chart-container"><canvas id="depChart"></canvas></div>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-title">Maria vs Junior — Receitas e Despesas</div>
+    <div style="font-size:10px;color:#6b7280;margin-bottom:12px">Maria: Cartão Maria + Dinheiro &nbsp;|&nbsp; Junior: Cartão Junior + Pix</div>
+    <div class="chart-container" style="height:200px"><canvas id="compChart"></canvas></div>
+    <div id="comp-saldos" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"></div>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-title">Acerto de contas — divisão 50/50</div>
+    <div style="font-size:10px;color:#6b7280;margin-bottom:12px">Como os dois devem receber o mesmo valor no final do mês, a linha pontilhada mostra a meta (metade do lucro total)</div>
+    <div class="chart-container" style="height:130px"><canvas id="acertoChart"></canvas></div>
+    <div id="acerto-resultado" class="acerto-card"></div>
+  </div>
+</div>
+
+<!-- Transações -->
+<div id="tab-transacoes" style="display:none">
+  <div class="filtros-transacoes">
+    <div class="filtro-row">
+      <div class="select-wrap">
+        <select id="filtro-tipo" onchange="setFiltroTipo(this.value)">
+          <option value="todos">Todos os tipos</option>
+          <option value="receita">Receitas</option>
+          <option value="despesa">Despesas</option>
+        </select>
+      </div>
+      <div class="select-wrap">
+        <select id="filtro-categoria" onchange="setFiltroCategoria(this.value)">
+          <option value="">Todas categorias</option>
+        </select>
+      </div>
+    </div>
+    <div class="filtro-row">
+      <div class="select-wrap"><input type="date" id="filtroDataInicio" onchange="render()"/></div>
+      <span class="periodo-ate">até</span>
+      <div class="select-wrap"><input type="date" id="filtroDataFim" onchange="render()"/></div>
+    </div>
+    <button class="btn-limpar-full" onclick="limparFiltrosTransacoes()">✕ Limpar filtros</button>
+  </div>
+  <div class="lista" style="margin-top:12px">
+    <div class="lista-header" id="lista-header">Transações</div>
+    <div id="lista-items"></div>
+  </div>
+</div>
+
+<!-- FABs -->
+<div class="fab-group">
+  <button class="fab fab-rec" onclick="openModal('receita')" aria-label="Nova receita">+</button>
+  <button class="fab fab-dep" onclick="openModal('despesa')" aria-label="Nova despesa">−</button>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">Nova transação</div>
+    <div class="tipo-btns">
+      <button class="tipo-btn rec" id="btn-rec" onclick="setTipo('receita')">📈 Receita</button>
+      <button class="tipo-btn dep active" id="btn-dep" onclick="setTipo('despesa')">📉 Despesa</button>
+    </div>
+    <div class="field"><label>Descrição</label><input id="f-desc" type="text" placeholder="Ex: Salário, Mercado..."/></div>
+    <div class="field"><label>Valor (R$)</label><input id="f-val" type="number" inputmode="decimal" placeholder="0,00"/></div>
+    <div class="field"><label>Data</label><input id="f-data" type="date"/></div>
+    <div class="field"><label>Categoria</label>
+      <select id="f-cat">
+        <option value="">Selecione...</option>
+      </select>
+    </div>
+    <button class="btn-add" id="btn-salvar" onclick="salvar()">Adicionar</button>
+  </div>
+</div>
+
+<script>
+const CATS = {
+  receita: ['Cartão Maria','Cartão Junior','Dinheiro','Pix'],
+  despesa: ['Despesas Maria','Despesas Junior','Despesas Caixa']
+};
+const STORAGE_KEY = 'fin_vl_transacoes';
+
+// Plugin para exibir o valor de cada barra diretamente no gráfico
+const valueLabelsPlugin = {
+  id: 'valueLabels',
+  afterDatasetsDraw(chart){
+    const {ctx} = chart;
+    const isHorizontal = chart.options.indexAxis === 'y';
+    chart.data.datasets.forEach((dataset, i)=>{
+      const meta = chart.getDatasetMeta(i);
+      if(meta.hidden) return;
+      meta.data.forEach((element, index)=>{
+        const value = dataset.data[index];
+        if(!value) return;
+        const pos = element.tooltipPosition();
+        ctx.save();
+        ctx.fillStyle = '#f0ede8';
+        ctx.font = '700 10px Inter, sans-serif';
+        if(isHorizontal){
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(fmt(value), pos.x + 6, pos.y);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(fmt(value), pos.x, pos.y - 5);
+        }
+        ctx.restore();
+      });
+    });
+  }
+};
+Chart.register(valueLabelsPlugin);
+
+// Plugin para desenhar uma linha pontilhada de "meta" (usado no gráfico de acerto de contas)
+const metaLinePlugin = {
+  id: 'metaLine',
+  afterDatasetsDraw(chart, args, opts){
+    if(opts.value === undefined || opts.value === null) return;
+    const {ctx, chartArea, scales} = chart;
+    const xPix = scales.x.getPixelForValue(opts.value);
+    ctx.save();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5,4]);
+    ctx.beginPath();
+    ctx.moveTo(xPix, chartArea.top);
+    ctx.lineTo(xPix, chartArea.bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#f59e0b';
+    ctx.font = '700 10px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Meta', xPix, chartArea.top - 4);
+    ctx.restore();
+  }
+};
+Chart.register(metaLinePlugin);
+
+let tipo = 'despesa';
+let transacoes = [];
+
+const DEFAULT_TRANSACOES = [
+  {id:1,  tipo:'receita', descricao:'Dinheiro',           valor:830,     categoria:'Dinheiro',        data:'2026-06-28'},
+  {id:2,  tipo:'receita', descricao:'Cartao',             valor:672,     categoria:'Cartão Maria',    data:'2026-06-28'},
+  {id:3,  tipo:'receita', descricao:'Pix',                valor:435,     categoria:'Pix',             data:'2026-06-28'},
+  {id:4,  tipo:'despesa', descricao:'Caixa',              valor:161,     categoria:'Despesas Caixa',  data:'2026-06-27'},
+  {id:5,  tipo:'receita', descricao:'Dinheiro',           valor:940,     categoria:'Dinheiro',        data:'2026-06-27'},
+  {id:6,  tipo:'receita', descricao:'Cartao',             valor:454,     categoria:'Cartão Maria',    data:'2026-06-27'},
+  {id:7,  tipo:'receita', descricao:'Pix',                valor:306,     categoria:'Pix',             data:'2026-06-27'},
+  {id:8,  tipo:'despesa', descricao:'Certificado digital',valor:125,     categoria:'Despesas Maria',  data:'2026-06-26'},
+  {id:9,  tipo:'despesa', descricao:'Nestle',             valor:621,     categoria:'Despesas Maria',  data:'2026-06-26'},
+  {id:10, tipo:'despesa', descricao:'Caixa',              valor:194,     categoria:'Despesas Caixa',  data:'2026-06-26'},
+  {id:11, tipo:'receita', descricao:'Dinheiro',           valor:1160,    categoria:'Dinheiro',        data:'2026-06-26'},
+  {id:12, tipo:'receita', descricao:'Cartao',             valor:769,     categoria:'Cartão Maria',    data:'2026-06-26'},
+  {id:13, tipo:'receita', descricao:'Pix',                valor:375,     categoria:'Pix',             data:'2026-06-26'},
+  {id:14, tipo:'despesa', descricao:'Caixa',              valor:64,      categoria:'Despesas Caixa',  data:'2026-06-25'},
+  {id:15, tipo:'receita', descricao:'Dinheiro',           valor:1340,    categoria:'Dinheiro',        data:'2026-06-25'},
+  {id:16, tipo:'receita', descricao:'Cartao',             valor:985,     categoria:'Cartão Maria',    data:'2026-06-25'},
+  {id:17, tipo:'receita', descricao:'Pix',                valor:603,     categoria:'Pix',             data:'2026-06-25'},
+  {id:18, tipo:'despesa', descricao:'Pif paf',            valor:1455,    categoria:'Despesas Maria',  data:'2026-06-24'},
+  {id:19, tipo:'despesa', descricao:'Bala',               valor:312,     categoria:'Despesas Junior', data:'2026-06-24'},
+  {id:20, tipo:'despesa', descricao:'Caixa',              valor:81,      categoria:'Despesas Caixa',  data:'2026-06-24'},
+  {id:21, tipo:'receita', descricao:'Dinheiro',           valor:980,     categoria:'Dinheiro',        data:'2026-06-24'},
+  {id:22, tipo:'receita', descricao:'Cartao',             valor:673,     categoria:'Cartão Maria',    data:'2026-06-24'},
+  {id:23, tipo:'receita', descricao:'Pix',                valor:451,     categoria:'Pix',             data:'2026-06-24'},
+  {id:24, tipo:'despesa', descricao:'Maquina coxinha',    valor:1350,    categoria:'Despesas Junior', data:'2026-06-23'},
+  {id:25, tipo:'despesa', descricao:'Mussarela',          valor:5900,    categoria:'Despesas Junior', data:'2026-06-23'},
+  {id:26, tipo:'despesa', descricao:'Jaf',                valor:1105,    categoria:'Despesas Maria',  data:'2026-06-23'},
+  {id:27, tipo:'despesa', descricao:'Vasilha',            valor:24,      categoria:'Despesas Junior', data:'2026-06-23'},
+  {id:28, tipo:'despesa', descricao:'Caixa',              valor:289,     categoria:'Despesas Caixa',  data:'2026-06-23'},
+  {id:29, tipo:'receita', descricao:'Dinheiro',           valor:940,     categoria:'Dinheiro',        data:'2026-06-23'},
+  {id:30, tipo:'receita', descricao:'Cartao',             valor:640,     categoria:'Cartão Maria',    data:'2026-06-23'},
+  {id:31, tipo:'receita', descricao:'Pix',                valor:664,     categoria:'Pix',             data:'2026-06-23'},
+  {id:32, tipo:'despesa', descricao:'Simples',            valor:403,     categoria:'Despesas Junior', data:'2026-06-22'},
+  {id:33, tipo:'receita', descricao:'Dinheiro',           valor:1100,    categoria:'Dinheiro',        data:'2026-06-22'},
+  {id:34, tipo:'receita', descricao:'Cartao',             valor:717,     categoria:'Cartão Maria',    data:'2026-06-22'},
+  {id:35, tipo:'receita', descricao:'Pix',                valor:611,     categoria:'Pix',             data:'2026-06-22'},
+  {id:36, tipo:'despesa', descricao:'Caixa',              valor:120,     categoria:'Despesas Caixa',  data:'2026-06-22'},
+  {id:37, tipo:'receita', descricao:'Dinheiro',           valor:800,     categoria:'Dinheiro',        data:'2026-06-21'},
+  {id:38, tipo:'receita', descricao:'Cartao',             valor:493,     categoria:'Cartão Maria',    data:'2026-06-21'},
+  {id:39, tipo:'receita', descricao:'Pix',                valor:784,     categoria:'Pix',             data:'2026-06-21'},
+  {id:40, tipo:'despesa', descricao:'Despesas',           valor:118,     categoria:'Despesas Caixa',  data:'2026-06-20'},
+  {id:41, tipo:'receita', descricao:'Dinheiro',           valor:525,     categoria:'Dinheiro',        data:'2026-06-20'},
+  {id:42, tipo:'receita', descricao:'Cartao',             valor:499,     categoria:'Cartão Junior',   data:'2026-06-20'},
+  {id:43, tipo:'receita', descricao:'Pix',                valor:265,     categoria:'Pix',             data:'2026-06-20'},
+  {id:44, tipo:'despesa', descricao:'Pif paf',            valor:460,     categoria:'Despesas Maria',  data:'2026-06-19'},
+  {id:45, tipo:'despesa', descricao:'Bala',               valor:660,     categoria:'Despesas Junior', data:'2026-06-19'},
+  {id:46, tipo:'despesa', descricao:'Mercado',            valor:330,     categoria:'Despesas Junior', data:'2026-06-19'},
+  {id:47, tipo:'despesa', descricao:'Receita federal',    valor:398,     categoria:'Despesas Maria',  data:'2026-06-19'},
+  {id:48, tipo:'despesa', descricao:'Damata',             valor:508,     categoria:'Despesas Maria',  data:'2026-06-19'},
+  {id:49, tipo:'despesa', descricao:'Despesas',           valor:445,     categoria:'Despesas Caixa',  data:'2026-06-19'},
+  {id:50, tipo:'receita', descricao:'Dinheiro',           valor:1020,    categoria:'Dinheiro',        data:'2026-06-19'},
+  {id:51, tipo:'receita', descricao:'Cartao',             valor:1089,    categoria:'Cartão Junior',   data:'2026-06-19'},
+  {id:52, tipo:'receita', descricao:'Pix',                valor:569,     categoria:'Pix',             data:'2026-06-19'},
+  {id:53, tipo:'despesa', descricao:'Caixa',              valor:247,     categoria:'Despesas Caixa',  data:'2026-06-18'},
+  {id:54, tipo:'receita', descricao:'Dinheiro',           valor:1050,    categoria:'Dinheiro',        data:'2026-06-18'},
+  {id:55, tipo:'receita', descricao:'Cartao',             valor:886,     categoria:'Cartão Junior',   data:'2026-06-18'},
+  {id:56, tipo:'receita', descricao:'Pix',                valor:523,     categoria:'Pix',             data:'2026-06-18'},
+  {id:57, tipo:'despesa', descricao:'Vale julia',         valor:300,     categoria:'Despesas Junior', data:'2026-06-18'},
+  {id:58, tipo:'despesa', descricao:'Caixa',              valor:99,      categoria:'Despesas Caixa',  data:'2026-06-17'},
+  {id:59, tipo:'receita', descricao:'Dinheiro',           valor:1020,    categoria:'Dinheiro',        data:'2026-06-17'},
+  {id:60, tipo:'receita', descricao:'Cartao',             valor:780,     categoria:'Cartão Junior',   data:'2026-06-17'},
+  {id:61, tipo:'receita', descricao:'Pix',                valor:593,     categoria:'Pix',             data:'2026-06-17'},
+  {id:62, tipo:'despesa', descricao:'Salario Flávia',     valor:1375,    categoria:'Despesas Maria',  data:'2026-06-17'},
+  {id:63, tipo:'despesa', descricao:'Caixa',              valor:377,     categoria:'Despesas Caixa',  data:'2026-06-16'},
+  {id:64, tipo:'receita', descricao:'Dinheiro',           valor:610,     categoria:'Dinheiro',        data:'2026-06-16'},
+  {id:65, tipo:'receita', descricao:'Cartao',             valor:998,     categoria:'Cartão Junior',   data:'2026-06-16'},
+  {id:66, tipo:'receita', descricao:'Pix',                valor:311,     categoria:'Pix',             data:'2026-06-16'},
+  {id:67, tipo:'despesa', descricao:'Masseira',           valor:200,     categoria:'Despesas Junior', data:'2026-06-16'},
+  {id:68, tipo:'despesa', descricao:'Atalaia',            valor:556,     categoria:'Despesas Maria',  data:'2026-06-16'},
+  {id:69, tipo:'despesa', descricao:'Jaf',                valor:1031,    categoria:'Despesas Maria',  data:'2026-06-16'},
+  {id:70, tipo:'despesa', descricao:'Maionese',           valor:450,     categoria:'Despesas Maria',  data:'2026-06-16'},
+  {id:71, tipo:'despesa', descricao:'Bahamas',            valor:1210,    categoria:'Despesas Junior', data:'2026-06-15'},
+  {id:72, tipo:'despesa', descricao:'Sistema',            valor:150,     categoria:'Despesas Junior', data:'2026-06-15'},
+  {id:73, tipo:'despesa', descricao:'Compras aureo',      valor:350,     categoria:'Despesas Maria',  data:'2026-06-15'},
+  {id:74, tipo:'despesa', descricao:'Exame robson',       valor:53,      categoria:'Despesas Junior', data:'2026-06-15'},
+  {id:75, tipo:'despesa', descricao:'Distripack',         valor:579,     categoria:'Despesas Maria',  data:'2026-06-15'},
+  {id:76, tipo:'despesa', descricao:'Caixa',              valor:744,     categoria:'Despesas Caixa',  data:'2026-06-15'},
+  {id:77, tipo:'receita', descricao:'Dinheiro',           valor:795,     categoria:'Dinheiro',        data:'2026-06-15'},
+  {id:78, tipo:'receita', descricao:'Cartao',             valor:1042,    categoria:'Cartão Junior',   data:'2026-06-15'},
+  {id:79, tipo:'receita', descricao:'Pix',                valor:839,     categoria:'Pix',             data:'2026-06-15'},
+  {id:80, tipo:'receita', descricao:'Dinheiro',           valor:1150,    categoria:'Dinheiro',        data:'2026-06-14'},
+  {id:81, tipo:'receita', descricao:'Cartao',             valor:1098,    categoria:'Cartão Junior',   data:'2026-06-14'},
+  {id:82, tipo:'despesa', descricao:'Mart minas',         valor:2031,    categoria:'Despesas Junior', data:'2026-06-13'},
+  {id:83, tipo:'despesa', descricao:'Caixa',              valor:222,     categoria:'Despesas Caixa',  data:'2026-06-13'},
+  {id:84, tipo:'receita', descricao:'Dinheiro',           valor:820,     categoria:'Dinheiro',        data:'2026-06-13'},
+  {id:85, tipo:'receita', descricao:'Cartao',             valor:471,     categoria:'Cartão Junior',   data:'2026-06-13'},
+  {id:86, tipo:'receita', descricao:'Pix',                valor:496,     categoria:'Pix',             data:'2026-06-13'},
+  {id:87, tipo:'despesa', descricao:'Marishel',           valor:207.80,  categoria:'Despesas Maria',  data:'2026-06-12'},
+  {id:88, tipo:'despesa', descricao:'Pif paf',            valor:344,     categoria:'Despesas Junior', data:'2026-06-12'},
+  {id:89, tipo:'despesa', descricao:'Caixa',              valor:87,      categoria:'Despesas Caixa',  data:'2026-06-12'},
+  {id:90, tipo:'receita', descricao:'Dinheiro',           valor:1420,    categoria:'Dinheiro',        data:'2026-06-12'},
+  {id:91, tipo:'receita', descricao:'Cartao',             valor:1022,    categoria:'Cartão Junior',   data:'2026-06-12'},
+  {id:92, tipo:'receita', descricao:'Pix',                valor:684,     categoria:'Pix',             data:'2026-06-12'},
+  {id:93, tipo:'despesa', descricao:'Bala',               valor:272,     categoria:'Despesas Junior', data:'2026-06-12'},
+  {id:94, tipo:'despesa', descricao:'Polpa',              valor:374,     categoria:'Despesas Junior', data:'2026-06-11'},
+  {id:95, tipo:'despesa', descricao:'Frango',             valor:241,     categoria:'Despesas Junior', data:'2026-06-11'},
+  {id:96, tipo:'despesa', descricao:'Caixa',              valor:599,     categoria:'Despesas Caixa',  data:'2026-06-11'},
+  {id:97, tipo:'receita', descricao:'Dinheiro',           valor:630,     categoria:'Dinheiro',        data:'2026-06-11'},
+  {id:98, tipo:'receita', descricao:'Cartao',             valor:855,     categoria:'Cartão Junior',   data:'2026-06-11'},
+  {id:99, tipo:'receita', descricao:'Pix',                valor:820,     categoria:'Pix',             data:'2026-06-11'},
+  {id:100,tipo:'despesa', descricao:'Caixa',              valor:116.50,  categoria:'Despesas Caixa',  data:'2026-06-10'},
+  {id:101,tipo:'receita', descricao:'Dinheiro',           valor:1335.50, categoria:'Dinheiro',        data:'2026-06-10'},
+  {id:102,tipo:'receita', descricao:'Cartao',             valor:1181.50, categoria:'Cartão Junior',   data:'2026-06-10'},
+  {id:103,tipo:'receita', descricao:'Pix',                valor:479.50,  categoria:'Pix',             data:'2026-06-10'},
+  {id:104,tipo:'despesa', descricao:'Contabilidade',      valor:380,     categoria:'Despesas Maria',  data:'2026-06-10'},
+  {id:105,tipo:'despesa', descricao:'Caixa',              valor:638,     categoria:'Despesas Caixa',  data:'2026-06-09'},
+  {id:106,tipo:'receita', descricao:'Dinheiro',           valor:930,     categoria:'Dinheiro',        data:'2026-06-09'},
+  {id:107,tipo:'receita', descricao:'Cartao',             valor:1354,    categoria:'Cartão Junior',   data:'2026-06-09'},
+  {id:108,tipo:'receita', descricao:'Pix',                valor:728,     categoria:'Pix',             data:'2026-06-09'},
+  {id:109,tipo:'despesa', descricao:'Adiantamento julia', valor:350,     categoria:'Despesas Maria',  data:'2026-06-09'},
+  {id:110,tipo:'despesa', descricao:'Salario robson',     valor:2600,    categoria:'Despesas Junior', data:'2026-06-08'},
+  {id:111,tipo:'despesa', descricao:'Caixa',              valor:291,     categoria:'Despesas Caixa',  data:'2026-06-08'},
+  {id:112,tipo:'receita', descricao:'Dinheiro',           valor:1700,    categoria:'Dinheiro',        data:'2026-06-08'},
+  {id:113,tipo:'receita', descricao:'Cartao',             valor:991,     categoria:'Cartão Junior',   data:'2026-06-08'},
+  {id:114,tipo:'receita', descricao:'Pix',                valor:765,     categoria:'Pix',             data:'2026-06-08'},
+  {id:115,tipo:'despesa', descricao:'Jaf',                valor:1045,    categoria:'Despesas Maria',  data:'2026-06-08'},
+  {id:116,tipo:'receita', descricao:'Dinheiro',           valor:1000,    categoria:'Dinheiro',        data:'2026-06-07'},
+  {id:117,tipo:'receita', descricao:'Cartao',             valor:893,     categoria:'Cartão Junior',   data:'2026-06-07'},
+  {id:118,tipo:'receita', descricao:'Pix',                valor:337.80,  categoria:'Pix',             data:'2026-06-07'},
+  {id:119,tipo:'despesa', descricao:'Caixa',              valor:75.50,   categoria:'Despesas Caixa',  data:'2026-06-06'},
+  {id:120,tipo:'receita', descricao:'Dinheiro',           valor:800,     categoria:'Dinheiro',        data:'2026-06-06'},
+  {id:121,tipo:'receita', descricao:'Cartao',             valor:608,     categoria:'Cartão Junior',   data:'2026-06-06'},
+  {id:122,tipo:'receita', descricao:'Pix',                valor:616,     categoria:'Pix',             data:'2026-06-06'},
+  {id:123,tipo:'despesa', descricao:'Frigorífico',        valor:321.11,  categoria:'Despesas Caixa',  data:'2026-06-05'},
+  {id:124,tipo:'despesa', descricao:'Salario mayla',      valor:1650,    categoria:'Despesas Caixa',  data:'2026-06-05'},
+  {id:125,tipo:'despesa', descricao:'Salario julya',      valor:1750,    categoria:'Despesas Caixa',  data:'2026-06-05'},
+  {id:126,tipo:'receita', descricao:'Dinheiro',           valor:1550,    categoria:'Dinheiro',        data:'2026-06-05'},
+  {id:127,tipo:'receita', descricao:'Cartao',             valor:1079,    categoria:'Cartão Junior',   data:'2026-06-05'},
+  {id:128,tipo:'receita', descricao:'Pix',                valor:903,     categoria:'Pix',             data:'2026-06-05'},
+  {id:129,tipo:'despesa', descricao:'Caixa',              valor:196,     categoria:'Despesas Caixa',  data:'2026-06-05'},
+  {id:130,tipo:'despesa', descricao:'Compras aureo',      valor:600,     categoria:'Despesas Caixa',  data:'2026-06-04'},
+  {id:131,tipo:'despesa', descricao:'Jaf',                valor:916.59,  categoria:'Despesas Caixa',  data:'2026-06-03'},
+  {id:132,tipo:'despesa', descricao:'Aluguel',            valor:1198.60, categoria:'Despesas Junior', data:'2026-06-03'},
+  {id:133,tipo:'receita', descricao:'Pix',                valor:583,     categoria:'Pix',             data:'2026-06-03'},
+  {id:134,tipo:'receita', descricao:'Cartao',             valor:680.50,  categoria:'Cartão Junior',   data:'2026-06-03'},
+  {id:135,tipo:'despesa', descricao:'Caixa',              valor:309,     categoria:'Despesas Caixa',  data:'2026-06-03'},
+  {id:136,tipo:'receita', descricao:'Dinheiro',           valor:1390,    categoria:'Dinheiro',        data:'2026-06-03'},
+  {id:137,tipo:'despesa', descricao:'Parmasoft',          valor:136,     categoria:'Despesas Junior', data:'2026-06-02'},
+  {id:138,tipo:'despesa', descricao:'Maionese',           valor:731.50,  categoria:'Despesas Caixa',  data:'2026-06-02'},
+  {id:139,tipo:'despesa', descricao:'Atalaia',            valor:852,     categoria:'Despesas Caixa',  data:'2026-06-02'},
+  {id:140,tipo:'despesa', descricao:'Pifpaf',             valor:299.26,  categoria:'Despesas Caixa',  data:'2026-06-02'},
+  {id:141,tipo:'receita', descricao:'Pix',                valor:566,     categoria:'Pix',             data:'2026-06-02'},
+  {id:142,tipo:'receita', descricao:'Cartao',             valor:704.25,  categoria:'Cartão Junior',   data:'2026-06-02'},
+  {id:143,tipo:'despesa', descricao:'Caixa',              valor:344,     categoria:'Despesas Caixa',  data:'2026-06-02'},
+  {id:144,tipo:'receita', descricao:'Dinheiro',           valor:1050,    categoria:'Dinheiro',        data:'2026-06-02'},
+  {id:145,tipo:'despesa', descricao:'Feira',              valor:100,     categoria:'Despesas Maria',  data:'2026-06-01'},
+  {id:146,tipo:'receita', descricao:'Pix',                valor:656,     categoria:'Pix',             data:'2026-06-01'},
+  {id:147,tipo:'receita', descricao:'Dinheiro',           valor:900,     categoria:'Dinheiro',        data:'2026-06-01'},
+  {id:148,tipo:'receita', descricao:'Cartao maria',       valor:1006.75, categoria:'Cartão Maria',    data:'2026-06-01'},
+  {id:149,tipo:'despesa', descricao:'Caixa',              valor:536,     categoria:'Despesas Caixa',  data:'2026-06-01'},
+];
+
+let recChartObj = null, depChartObj = null, compChartObj = null, acertoChartObj = null;
+
+function renderCharts(list){
+  const recCats = CATS.receita;
+  const recMap = {};
+  list.filter(t=>t.tipo==='receita').forEach(t=>{ recMap[t.categoria]=(recMap[t.categoria]||0)+t.valor; });
+  const recValues = recCats.map(c=>recMap[c]||0);
+  const recColors = ['#4ade80','#34d399','#60a5fa','#a78bfa'];
+
+  if(recChartObj){ recChartObj.destroy(); }
+  const ctxR = document.getElementById('recChart').getContext('2d');
+  recChartObj = new Chart(ctxR,{
+    type:'bar',
+    data:{
+      labels: recCats,
+      datasets:[{data:recValues, backgroundColor:recColors, borderRadius:6, barThickness:24}]
+    },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmt(c.raw)}}},
+      scales:{
+        x:{grace:'15%',ticks:{color:'#6b7280',font:{size:11},callback:v=>fmt(v)},grid:{color:'#2a2a2a'}},
+        y:{ticks:{color:'#f0ede8',font:{size:11,weight:'600'}},grid:{display:false}}
+      }
+    }
+  });
+
+  const depCats = CATS.despesa;
+  const depMap = {};
+  list.filter(t=>t.tipo==='despesa').forEach(t=>{ depMap[t.categoria]=(depMap[t.categoria]||0)+t.valor; });
+  const depValues = depCats.map(c=>depMap[c]||0);
+  const depColors = ['#f87171','#fb923c','#fbbf24'];
+
+  if(depChartObj){ depChartObj.destroy(); }
+  const ctxD = document.getElementById('depChart').getContext('2d');
+  depChartObj = new Chart(ctxD,{
+    type:'bar',
+    data:{
+      labels: depCats,
+      datasets:[{data:depValues, backgroundColor:depColors, borderRadius:6, barThickness:24}]
+    },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmt(c.raw)}}},
+      scales:{
+        x:{grace:'15%',ticks:{color:'#6b7280',font:{size:11},callback:v=>fmt(v)},grid:{color:'#2a2a2a'}},
+        y:{ticks:{color:'#f0ede8',font:{size:11,weight:'600'}},grid:{display:false}}
+      }
+    }
+  });
+
+  const mariaRec = (recMap['Cartão Maria']||0) + (recMap['Dinheiro']||0);
+  const mariaDep = (depMap['Despesas Caixa']||0) + (depMap['Despesas Maria']||0);
+  const juniorRec = (recMap['Cartão Junior']||0) + (recMap['Pix']||0);
+  const juniorDep = depMap['Despesas Junior']||0;
+
+  if(compChartObj){ compChartObj.destroy(); }
+  const ctxC = document.getElementById('compChart').getContext('2d');
+  compChartObj = new Chart(ctxC,{
+    type:'bar',
+    data:{
+      labels:['Maria','Junior'],
+      datasets:[
+        {label:'Receitas', data:[mariaRec, juniorRec], backgroundColor:'#4ade80', borderRadius:6, barThickness:36},
+        {label:'Despesas', data:[mariaDep, juniorDep], backgroundColor:'#f87171', borderRadius:6, barThickness:36}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{labels:{color:'#9ca3af',font:{size:11},boxWidth:10,padding:12}},
+        tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}
+      },
+      scales:{
+        x:{ticks:{color:'#f0ede8',font:{size:13,weight:'700'}},grid:{display:false}},
+        y:{grace:'15%',ticks:{color:'#6b7280',font:{size:11},callback:v=>fmt(v)},grid:{color:'#2a2a2a'}}
+      }
+    }
+  });
+
+  const mariaSaldo = mariaRec - mariaDep;
+  const juniorSaldo = juniorRec - juniorDep;
+  document.getElementById('comp-saldos').innerHTML = `
+    <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:12px;text-align:center">
+      <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Saldo Maria</div>
+      <div style="font-size:16px;font-weight:800;color:${mariaSaldo>=0?'#4ade80':'#f87171'}">${fmt(mariaSaldo)}</div>
+      <div style="font-size:10px;color:#6b7280;margin-top:4px">Rec: ${fmt(mariaRec)} · Dep: ${fmt(mariaDep)}</div>
+    </div>
+    <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:12px;text-align:center">
+      <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Saldo Junior</div>
+      <div style="font-size:16px;font-weight:800;color:${juniorSaldo>=0?'#4ade80':'#f87171'}">${fmt(juniorSaldo)}</div>
+      <div style="font-size:10px;color:#6b7280;margin-top:4px">Rec: ${fmt(juniorRec)} · Dep: ${fmt(juniorDep)}</div>
+    </div>
+  `;
+
+  // Acerto de contas: os dois sócios devem terminar o mês com o mesmo valor (metade do lucro total)
+  const totalSocios = mariaSaldo + juniorSaldo;
+  const metade = totalSocios / 2;
+  const diff = mariaSaldo - metade; // >0: Maria está acima da meta (deve pagar) | <0: Maria está abaixo (recebe)
+
+  if(acertoChartObj){ acertoChartObj.destroy(); }
+  const ctxA = document.getElementById('acertoChart').getContext('2d');
+  acertoChartObj = new Chart(ctxA,{
+    type:'bar',
+    data:{
+      labels:['Maria','Junior'],
+      datasets:[{
+        data:[mariaSaldo, juniorSaldo],
+        backgroundColor:[mariaSaldo>=metade?'#4ade80':'#fbbf24', juniorSaldo>=metade?'#4ade80':'#fbbf24'],
+        borderRadius:6, barThickness:28
+      }]
+    },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:c=>fmt(c.raw)}},
+        metaLine:{value: metade}
+      },
+      scales:{
+        x:{grace:'20%',ticks:{color:'#6b7280',font:{size:11},callback:v=>fmt(v)},grid:{color:'#2a2a2a'}},
+        y:{ticks:{color:'#f0ede8',font:{size:12,weight:'600'}},grid:{display:false}}
+      }
+    }
+  });
+
+  const resultEl = document.getElementById('acerto-resultado');
+  if(Math.abs(diff) < 0.01){
+    resultEl.className = 'acerto-card ok';
+    resultEl.innerHTML = `<div class="valor">Contas equilibradas 👍</div><div class="desc">Nenhum acerto necessário — ambos recebem ${fmt(metade)}</div>`;
+  } else if(diff > 0){
+    resultEl.className = 'acerto-card';
+    resultEl.innerHTML = `<div class="valor">Maria paga ${fmt(diff)} para Junior</div><div class="desc">Para que os dois fiquem com ${fmt(metade)} cada</div>`;
+  } else {
+    resultEl.className = 'acerto-card';
+    resultEl.innerHTML = `<div class="valor">Junior paga ${fmt(-diff)} para Maria</div><div class="desc">Para que os dois fiquem com ${fmt(metade)} cada</div>`;
+  }
+}
+
+// Persistência com window.storage (substitui localStorage, que não funciona em artifacts)
+let saveStatusTimer = null;
+function flashSaveStatus(text){
+  const el = document.getElementById('save-status');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(saveStatusTimer);
+  saveStatusTimer = setTimeout(()=> el.classList.remove('show'), 1200);
+}
+
+async function loadData(){
+  try{
+    const result = await window.storage.get(STORAGE_KEY);
+    transacoes = result ? JSON.parse(result.value) : DEFAULT_TRANSACOES.slice();
+  }catch(e){
+    // Chave ainda não existe -> usa dados padrão
+    transacoes = DEFAULT_TRANSACOES.slice();
+  }
+  render();
+}
+
+async function save(){
+  try{
+    flashSaveStatus('Salvando…');
+    const result = await window.storage.set(STORAGE_KEY, JSON.stringify(transacoes));
+    if(!result){ flashSaveStatus('Erro ao salvar'); return; }
+    flashSaveStatus('Salvo ✓');
+  }catch(e){
+    console.error('Erro ao salvar:', e);
+    flashSaveStatus('Erro ao salvar');
+  }
+}
+
+function mesAtual(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+}
+
+let modoAno = false;
+function toggleAnoTodo(){
+  modoAno = !modoAno;
+  document.getElementById('btn-ano-todo').classList.toggle('active', modoAno);
+  document.getElementById('periodo-mes-wrap').style.display = modoAno ? 'none' : '';
+  document.getElementById('periodo-ano-wrap').style.display = modoAno ? '' : 'none';
+  if(modoAno){
+    const mesVal = document.getElementById('filtroMes').value;
+    document.getElementById('filtroAno').value = mesVal ? mesVal.slice(0,4) : new Date().getFullYear();
+  }
+  render();
+}
+
+let filtroTipo = 'todos';
+let filtroCategoria = '';
+
+function setFiltroTipo(v){
+  filtroTipo = v;
+  updateCategoriaOptions();
+  render();
+}
+function setFiltroCategoria(v){ filtroCategoria = v; render(); }
+
+function limparFiltrosTransacoes(){
+  filtroTipo = 'todos'; filtroCategoria = '';
+  document.getElementById('filtro-tipo').value = 'todos';
+  document.getElementById('filtroDataInicio').value = '';
+  document.getElementById('filtroDataFim').value = '';
+  updateCategoriaOptions();
+  render();
+}
+
+function updateCategoriaOptions(){
+  const sel = document.getElementById('filtro-categoria');
+  let cats;
+  if(filtroTipo==='receita') cats = CATS.receita;
+  else if(filtroTipo==='despesa') cats = CATS.despesa;
+  else cats = [...CATS.receita, ...CATS.despesa];
+  const atual = cats.includes(filtroCategoria) ? filtroCategoria : '';
+  filtroCategoria = atual;
+  sel.innerHTML = '<option value="">Todas categorias</option>' + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  sel.value = atual;
+}
+
+function fmt(v){ return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+
+// Filtro de período — mês/ano específico OU ano todo — usado pelo dashboard e como base das transações
+function filtradas(){
+  if(modoAno){
+    const ano = document.getElementById('filtroAno').value || new Date().getFullYear();
+    return transacoes.filter(t => t.data.startsWith(String(ano)));
+  }
+  const m = document.getElementById('filtroMes').value || mesAtual();
+  return transacoes.filter(t => t.data.startsWith(m));
+}
+
+// Filtros adicionais (tipo, categoria, intervalo de datas) — usados apenas na lista de transações
+function filtradasTransacoes(){
+  let list = filtradas();
+  if(filtroTipo!=='todos') list = list.filter(t=>t.tipo===filtroTipo);
+  if(filtroCategoria) list = list.filter(t=>t.categoria===filtroCategoria);
+  const ini = document.getElementById('filtroDataInicio').value;
+  const fim = document.getElementById('filtroDataFim').value;
+  if(ini) list = list.filter(t=>t.data>=ini);
+  if(fim) list = list.filter(t=>t.data<=fim);
+  return list;
+}
+
+function render(){
+  const list = filtradas();
+  const rec = list.filter(t=>t.tipo==='receita').reduce((s,t)=>s+t.valor,0);
+  const dep = list.filter(t=>t.tipo==='despesa').reduce((s,t)=>s+t.valor,0);
+  const sal = rec - dep;
+
+  document.getElementById('card-saldo').textContent = fmt(sal);
+  document.getElementById('card-saldo').className = 'card-value '+(sal>=0?'green':'red');
+  document.getElementById('card-rec').textContent = fmt(rec);
+  document.getElementById('card-dep').textContent = fmt(dep);
+
+  renderCharts(list); renderLista(filtradasTransacoes());
+}
+
+function renderLista(list){
+  const sorted = [...list].sort((a,b)=>b.data.localeCompare(a.data));
+  const filtrosAtivos = filtroTipo!=='todos' || filtroCategoria || document.getElementById('filtroDataInicio').value || document.getElementById('filtroDataFim').value;
+  document.getElementById('lista-header').innerHTML = `Transações — ${sorted.length} registros` + (filtrosAtivos ? '<span class="filtro-badge">filtrado</span>' : '');
+  const el = document.getElementById('lista-items');
+  if(!sorted.length){ el.innerHTML='<div class="empty">Nenhuma transação encontrada</div>'; return; }
+  el.innerHTML = sorted.map(t=>`
+    <div class="item">
+      <div class="item-icon ${t.tipo==='receita'?'bg-green':'bg-red'}">${t.tipo==='receita'?'📈':'📉'}</div>
+      <div style="flex:1;min-width:0">
+        <div class="item-desc">${t.descricao}</div>
+        <div class="item-sub">${t.categoria} · ${new Date(t.data+'T12:00:00').toLocaleDateString('pt-BR')}</div>
+      </div>
+      <div class="item-val ${t.tipo==='receita'?'green':'red'}">${t.tipo==='receita'?'+':'-'}${fmt(t.valor)}</div>
+      <button class="btn-edit" onclick="openEdit(${t.id})">✏️</button>
+      <button class="btn-del" onclick="remover(${t.id})">🗑</button>
+    </div>
+  `).join('');
+}
+
+function remover(id){
+  if(!confirm('Remover esta transação?')) return;
+  transacoes = transacoes.filter(t=>t.id!==id);
+  save(); render();
+}
+
+function showTab(tab){
+  document.getElementById('tab-dashboard').style.display = tab==='dashboard'?'':'none';
+  document.getElementById('tab-transacoes').style.display = tab==='transacoes'?'':'none';
+  document.querySelectorAll('.tab').forEach((el,i)=>{
+    el.classList.toggle('active',(tab==='dashboard'&&i===0)||(tab==='transacoes'&&i===1));
+  });
+}
+
+let editingId = null;
+
+function openModal(tipoInicial){
+  editingId = null;
+  document.getElementById('modal-title').textContent = tipoInicial==='receita' ? 'Nova receita' : 'Nova despesa';
+  document.getElementById('btn-salvar').textContent = 'Adicionar';
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('f-data').value = today;
+  document.getElementById('f-desc').value='';
+  document.getElementById('f-val').value='';
+  setTipo(tipoInicial || 'despesa');
+  document.getElementById('overlay').classList.add('open');
+}
+
+function openEdit(id){
+  const t = transacoes.find(t=>t.id===id);
+  if(!t) return;
+  editingId = id;
+  document.getElementById('modal-title').textContent = 'Editar transação';
+  document.getElementById('btn-salvar').textContent = 'Salvar';
+  setTipo(t.tipo);
+  document.getElementById('f-desc').value = t.descricao;
+  document.getElementById('f-val').value = t.valor;
+  document.getElementById('f-data').value = t.data;
+  document.getElementById('f-cat').value = t.categoria;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function salvar(){
+  const desc = document.getElementById('f-desc').value.trim();
+  const val = parseFloat(document.getElementById('f-val').value);
+  const data = document.getElementById('f-data').value;
+  const cat = document.getElementById('f-cat').value;
+  if(!desc||!val||!data||!cat){ alert('Preencha todos os campos'); return; }
+  if(editingId){
+    transacoes = transacoes.map(t=> t.id===editingId ? {...t,tipo,descricao:desc,valor:val,categoria:cat,data} : t);
+  } else {
+    transacoes.push({id:Date.now(),tipo,descricao:desc,valor:val,categoria:cat,data});
+  }
+  save();
+  document.getElementById('overlay').classList.remove('open');
+  if(modoAno){
+    document.getElementById('filtroAno').value = data.slice(0,4);
+  } else {
+    document.getElementById('filtroMes').value = data.slice(0,7);
+  }
+  render();
+}
+
+function closeModalOutside(e){ if(e.target===document.getElementById('overlay')) document.getElementById('overlay').classList.remove('open'); }
+
+function setTipo(t){
+  tipo = t;
+  document.getElementById('btn-rec').classList.toggle('active', t==='receita');
+  document.getElementById('btn-dep').classList.toggle('active', t==='despesa');
+  const sel = document.getElementById('f-cat');
+  sel.innerHTML = '<option value="">Selecione...</option>' + CATS[t].map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+
+// Init
+document.getElementById('filtroMes').value = '2026-06';
+document.getElementById('filtroAno').value = '2026';
+setTipo('despesa');
+updateCategoriaOptions();
+loadData();
+</script>
+</body>
+</html>
